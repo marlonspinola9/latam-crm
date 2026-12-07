@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CRM — Clusters de Jogadores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root {
+  --bg:       #0d1117;
+  --bg2:      #161b22;
+  --bg3:      #21262d;
+  --border:   #30363d;
+  --txt:      #e6edf3;
+  --txt2:     #8b949e;
+  --txt3:     #6e7681;
+  --green:    #2ea043;
+  --green-l:  #56d364;
+  --red:      #da3633;
+  --red-l:    #f85149;
+  --yellow:   #d29922;
+  --yellow-l: #e3b341;
+  --blue:     #1f6feb;
+  --blue-l:   #58a6ff;
+  --purple:   #6e40c9;
+  --purple-l: #bc8cff;
+  --orange:   #bd561d;
+  --orange-l: #f0883e;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg:       #ffffff;
+  --bg2:      #f6f8fa;
+  --bg3:      #eaeef2;
+  --border:   #d0d7de;
+  --txt:      #1f2328;
+  --txt2:     #57606a;
+  --txt3:     #8c959f;
+  --green:    #1a7f37;
+  --green-l:  #1a7f37;
+  --red:      #cf222e;
+  --red-l:    #cf222e;
+  --yellow:   #9a6700;
+  --yellow-l: #9a6700;
+  --blue:     #0969da;
+  --blue-l:   #0969da;
+  --purple:   #8250df;
+  --purple-l: #8250df;
+  --orange:   #bc4c00;
+  --orange-l: #bc4c00;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--txt);
+  padding: 0 max(16px, env(safe-area-inset-left,0px));
+  padding-bottom: 48px;
+  line-height: 1.55;
+}
+
+/* NAV */
+.nav {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex; gap: 2px; overflow-x: auto;
+  padding: 10px 0 0;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav-btn {
+  flex: none;
+  padding: 7px 16px 10px;
+  border: none; border-bottom: 2px solid transparent;
+  background: none; color: var(--txt2);
+  font: 500 13px 'Inter', sans-serif;
+  cursor: pointer; white-space: nowrap;
+  transition: color .15s;
+}
+.nav-btn:hover { color: var(--txt); }
+.nav-btn.active { color: var(--blue-l); border-bottom-color: var(--blue-l); }
+
+/* SECTIONS */
+.section { display: none; padding-top: 24px; }
+.section.active { display: block; }
+
+h1 { font: 700 24px 'Space Grotesk', sans-serif; letter-spacing: -.3px; }
+h2 { font: 700 18px 'Space Grotesk', sans-serif; margin-bottom: 4px; }
+h3 { font: 600 13px 'Inter', sans-serif; color: var(--txt3); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 14px; }
+.meta { font-size: 13px; color: var(--txt2); margin-top: 6px; margin-bottom: 28px; }
+.meta .refresh-link { color: var(--blue-l); cursor: pointer; text-decoration: none; font-weight: 500; }
+.meta .refresh-link:hover { text-decoration: underline; }
+
+/* TILES */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; margin-bottom: 32px; }
+.tile {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px 16px 14px;
+  border-left: 3px solid var(--border);
+}
+.tile .label { font-size: 11px; color: var(--txt3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+.tile .num { font: 700 26px 'Space Grotesk', sans-serif; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tile .sub { font-size: 12px; color: var(--txt2); margin-top: 5px; }
+.tile.green  { border-left-color: var(--green); }  .tile.green .num  { color: var(--green-l); }
+.tile.red    { border-left-color: var(--red); }    .tile.red .num    { color: var(--red-l); }
+.tile.yellow { border-left-color: var(--yellow); } .tile.yellow .num { color: var(--yellow-l); }
+.tile.blue   { border-left-color: var(--blue); }   .tile.blue .num   { color: var(--blue-l); }
+.tile.purple { border-left-color: var(--purple); } .tile.purple .num { color: var(--purple-l); }
+.tile.orange { border-left-color: var(--orange); } .tile.orange .num { color: var(--orange-l); }
+
+/* FUNNEL */
+.funnel { margin-bottom: 32px; display: flex; flex-direction: column; gap: 8px; }
+.funnel-step { display: flex; align-items: center; gap: 12px; }
+.funnel-label { font-size: 13px; color: var(--txt2); width: 180px; flex: none; text-align: right; }
+.funnel-bar-wrap { flex: 1; height: 36px; background: var(--bg3); border-radius: 6px; overflow: hidden; min-width: 0; }
+.funnel-bar { height: 100%; display: flex; align-items: center; padding: 0 12px; font-size: 13px; font-weight: 600; white-space: nowrap; min-width: 50px; }
+.funnel-pct { font-size: 12px; color: var(--txt3); width: 52px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* OVERVIEW TABLE */
+.ov-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ov-table th { text-align: left; font: 600 11px 'Inter', sans-serif; color: var(--txt3); text-transform: uppercase; letter-spacing: .5px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.ov-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.ov-table tr:last-child td { border-bottom: none; }
+.ov-table tr:hover td { background: var(--bg3); }
+
+/* TAGS */
+.tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+.tag-risco    { background: rgba(218,54,51,.15);  color: var(--red-l); }
+.tag-vip      { background: rgba(227,179,65,.15); color: var(--yellow-l); }
+.tag-alto     { background: rgba(31,111,235,.15); color: var(--blue-l); }
+.tag-saldo    { background: rgba(110,64,201,.15); color: var(--purple-l); }
+.tag-ftd      { background: rgba(240,136,62,.15); color: var(--orange-l); }
+.tag-regular  { background: rgba(46,160,67,.15);  color: var(--green-l); }
+.tag-cadastro { background: rgba(139,148,158,.12);color: var(--txt2); }
+.tag-p0  { background: rgba(218,54,51,.2);  color: var(--red-l); }
+.tag-p1  { background: rgba(227,179,65,.2); color: var(--yellow-l); }
+.tag-p2  { background: rgba(31,111,235,.2); color: var(--blue-l); }
+.tag-p3  { background: rgba(46,160,67,.2);  color: var(--green-l); }
+
+/* CLUSTER CARDS */
+.cluster-grid { display: flex; flex-direction: column; gap: 16px; }
+.cluster-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden;
+}
+.cluster-head {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+}
+.cluster-badge {
+  font: 700 11px 'Inter', sans-serif; letter-spacing: .4px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 20px; white-space: nowrap; flex: none;
+}
+.cluster-title { font: 600 15px 'Inter', sans-serif; flex: 1; min-width: 120px; }
+.cluster-stats { display: flex; gap: 20px; flex-wrap: wrap; }
+.stat-item { font-size: 12px; color: var(--txt2); white-space: nowrap; }
+.stat-item strong { color: var(--txt); font-size: 13px; }
+.cluster-body { padding: 16px; }
+.cluster-desc { font-size: 13px; color: var(--txt2); margin-bottom: 14px; line-height: 1.65; }
+
+/* ACTION ITEMS */
+.actions { display: flex; flex-direction: column; gap: 8px; }
+.action-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--bg3); border-radius: 8px; padding: 12px 14px;
+}
+.action-num {
+  flex: none; width: 24px; height: 24px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font: 700 11px 'Inter', sans-serif; color: #fff; margin-top: 1px;
+}
+[data-theme="light"] .action-num { color: #fff; }
+.an-red    { background: var(--red-l); }
+.an-yellow { background: var(--yellow-l); }
+.an-blue   { background: var(--blue-l); }
+.an-green  { background: var(--green-l); }
+.an-orange { background: var(--orange-l); }
+.an-purple { background: var(--purple-l); }
+.action-content { flex: 1; min-width: 0; }
+.priority-badge {
+  font: 600 10px 'Inter', sans-serif; letter-spacing: .3px; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 4px; white-space: nowrap; display: inline-block; margin-bottom: 4px;
+}
+.pb-crit   { background: rgba(218,54,51,.2);  color: var(--red-l); }
+.pb-urg    { background: rgba(227,179,65,.2); color: var(--yellow-l); }
+.pb-oport  { background: rgba(31,111,235,.2); color: var(--blue-l); }
+.pb-medio  { background: rgba(46,160,67,.2);  color: var(--green-l); }
+.action-label { font: 600 13px 'Inter', sans-serif; color: var(--txt); margin-bottom: 2px; }
+.action-detail { font-size: 12px; color: var(--txt2); line-height: 1.55; }
+
+/* CLUSTER FOOTER */
+.cluster-footer {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 12px 16px; border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+.btn-dl {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 16px; border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg2); color: var(--blue-l);
+  font: 600 13px 'Inter', sans-serif; cursor: pointer; transition: all .15s;
+  text-decoration: none;
+}
+.btn-dl:hover { background: var(--bg3); border-color: var(--blue-l); }
+.btn-dl svg { flex-shrink: 0; }
+.btn-sm {
+  padding: 7px 14px; border-radius: 7px;
+  border: 1px solid var(--border); background: none;
+  color: var(--txt2); font: 500 12px 'Inter', sans-serif; cursor: pointer; transition: all .15s;
+}
+.btn-sm:hover { background: var(--bg3); color: var(--txt); }
+.cluster-count-pill {
+  font-size: 12px; color: var(--txt3);
+  margin-left: auto;
+}
+
+/* MODAL */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 100; overflow-y: auto; }
+.overlay.open { display: flex; align-items: flex-start; justify-content: center; padding: 32px 16px; }
+.modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 920px; padding: 24px 24px; }
+.modal-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; gap: 12px; flex-wrap: wrap; }
+.modal-hd h2 { font-size: 17px; }
+.modal-close { background: var(--bg3); border: 1px solid var(--border); color: var(--txt2); border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
+.modal-close:hover { color: var(--txt); }
+
+/* PLAYER TABLE */
+.tbl-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+thead th { background: var(--bg3); padding: 10px 12px; text-align: left; font: 600 11px 'Inter', sans-serif; color: var(--txt3); text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+tbody tr { border-top: 1px solid var(--border); }
+tbody tr:hover { background: var(--bg3); }
+tbody td { padding: 9px 12px; font-size: 13px; white-space: nowrap; }
+.badge-tier { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+.bt-VIP     { background: rgba(227,179,65,.15); color: var(--yellow-l); }
+.bt-Alto    { background: rgba(31,111,235,.15);  color: var(--blue-l); }
+.bt-Medio   { background: rgba(46,160,67,.15);   color: var(--green-l); }
+.bt-Baixo   { background: rgba(139,148,158,.12); color: var(--txt2); }
+.bt-Sem     { background: rgba(100,100,100,.1);  color: var(--txt3); }
+
+/* FILTER BAR */
+.fbar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+.fbar input, .fbar select {
+  background: var(--bg2); border: 1px solid var(--border);
+  color: var(--txt); border-radius: 7px; padding: 8px 14px;
+  font: 400 13px 'Inter', sans-serif;
+}
+.fbar input:focus, .fbar select:focus { outline: none; border-color: var(--blue-l); }
+.fbar input { width: 220px; }
+
+/* SORTABLE HEADERS */
+.th-sort { cursor: pointer; user-select: none; white-space: nowrap; }
+.th-sort:hover { color: var(--txt); }
+.th-sort .sort-icon::after { content: ''; margin-left: 4px; opacity: .3; }
+.th-sort.asc  .sort-icon::after { content: '↑'; opacity: 1; color: var(--blue-l); }
+.th-sort.desc .sort-icon::after { content: '↓'; opacity: 1; color: var(--blue-l); }
+
+@media (max-width:600px) {
+  .funnel-label { width: 110px; font-size: 11px; }
+  .cluster-stats { gap: 10px; }
+  .cluster-head { gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<script src="crm_publico_dados.js"></script>
+
+<div style="padding-top:20px; margin-bottom:4px;">
+  <h1>CRM — Clusters de Jogadores</h1>
+  <p class="meta" id="metaLine">Carregando…</p>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('visao',this)">Visão Geral</button>
+  <button class="nav-btn" onclick="showSection('clusters',this)">Clusters &amp; Ações</button>
+  <button class="nav-btn" onclick="showSection('jogadores',this)">Jogadores</button>
+  <button class="nav-btn" id="themeBtn" onclick="toggleTheme()" style="margin-left:auto;padding-right:4px" title="Alternar modo claro/escuro">🌙</button>
+</nav>
+
+<!-- VISÃO GERAL -->
+<section id="visao" class="section active">
+  <h3>Resumo da Base</h3>
+  <div class="tiles" id="tilesEl"></div>
+
+  <h3>Funil de Ativação</h3>
+  <div class="funnel" id="funnelEl"></div>
+
+  <h3>Distribuição por Cluster</h3>
+  <div class="tbl-wrap" style="margin-bottom:0">
+    <table class="ov-table" id="ovTableEl">
+      <thead>
+        <tr>
+          <th>Cluster</th><th>Jogadores</th><th>GGR Total</th><th>NGR Total</th>
+          <th>Dep. Médio</th><th>Saldo Total</th><th>Prioridade</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- CLUSTERS -->
+<section id="clusters" class="section">
+  <h3>Ações por Cluster — Prioridade Decrescente</h3>
+  <div class="cluster-grid" id="clusterGridEl"></div>
+</section>
+
+<!-- JOGADORES -->
+<section id="jogadores" class="section">
+  <h3>Jogadores por Cluster</h3>
+  <div class="fbar">
+    <input id="fJogId" placeholder="Buscar por ID…" oninput="renderJog()">
+    <select id="fJogCluster" onchange="renderJog()">
+      <option value="">Todos os clusters</option>
+    </select>
+    <select id="fJogAtiv" onchange="renderJog()">
+      <option value="">Todas as atividades</option>
+      <option>Ativo</option><option>Em risco</option>
+      <option>Inativo</option><option>Nunca jogou</option>
+    </select>
+    <button class="btn-dl" onclick="dlCSVFiltrado()" style="margin-left:auto">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+        <polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      Baixar CSV filtrado
+    </button>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th data-col="id"         class="th-sort" onclick="sortJog('id')">ID <span class="sort-icon"></span></th>
+        <th data-col="cluster"    class="th-sort" onclick="sortJog('cluster')">Cluster <span class="sort-icon"></span></th>
+        <th data-col="tier"       class="th-sort" onclick="sortJog('tier')">Tier <span class="sort-icon"></span></th>
+        <th data-col="atividade"  class="th-sort" onclick="sortJog('atividade')">Atividade <span class="sort-icon"></span></th>
+        <th data-col="dep_total"  class="th-sort" onclick="sortJog('dep_total')">Dep. Total <span class="sort-icon"></span></th>
+        <th data-col="ggr"        class="th-sort" onclick="sortJog('ggr')">GGR <span class="sort-icon"></span></th>
+        <th data-col="ngr"        class="th-sort" onclick="sortJog('ngr')">NGR <span class="sort-icon"></span></th>
+        <th data-col="saldo_real" class="th-sort" onclick="sortJog('saldo_real')">Saldo Real <span class="sort-icon"></span></th>
+        <th data-col="dias_parado" class="th-sort" onclick="sortJog('dias_parado')">Dias Parado <span class="sort-icon"></span></th>
+        <th data-col="prefere"    class="th-sort" onclick="sortJog('prefere')">Prefere <span class="sort-icon"></span></th>
+        <th>⚠</th>
+      </tr></thead>
+      <tbody id="jogTbody"></tbody>
+    </table>
+  </div>
+  <div id="jogInfo" style="margin-top:10px;font-size:12px;color:var(--txt3)"></div>
+</section>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-hd">
+      <h2 id="modalTitle"></h2>
+      <button class="modal-close" onclick="closeModal()">✕ Fechar</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// Configuração por cluster: badge, cor borda, tag classe, ações, prioridade
+// =====================================================================
+const CFG = {
+  "Risco sinalizado":    { badge:"🚨 Risco Crítico",   bcls:"tag-risco",    brd:"var(--red)",       pri:"🔴 Crítico",   ptag:"tag-p0", acoes:[
+    {num:"an-red",   pb:"pb-crit",  pb_txt:"🔴 Imediato",    label:"Bloquear saques e acionar KYC obrigatório",
+     detail:"Colocar contas em revisão manual. Exigir documento + selfie + comprovante bancário antes de liberar qualquer saque. Contato via suporte dentro de 24h."},
+    {num:"an-red",   pb:"pb-crit",  pb_txt:"🔴 Hoje",         label:"Remover acesso a bônus e promoções",
+     detail:"Desativar elegibilidade a qualquer oferta promocional enquanto conta está em revisão. Evita que o padrão se repita com bônus adicional como capital de risco."},
+    {num:"an-yellow",pb:"pb-urg",   pb_txt:"🟡 Esta semana",  label:"Encerrar contas confirmadas e reportar ao PSP",
+     detail:"Após KYC: contas que não passarem na verificação → encerramento e notificação ao processador de pagamentos. Documentar padrão para alimentar regras de risco automáticas."},
+  ]},
+  "VIP ativo":           { badge:"⭐ VIP Ativo",        bcls:"tag-vip",      brd:"var(--yellow)",    pri:"🔴 Proteger",  ptag:"tag-p0", acoes:[
+    {num:"an-yellow",pb:"pb-crit",  pb_txt:"🔴 Hoje mesmo",   label:"Contato direto + account manager dedicado",
+     detail:"WhatsApp ou Telegram pessoal para cada VIP. Apresentar como contato exclusivo para o clube VIP. Entender preferências, horários e jogos favoritos. Suporte prioritário em saques."},
+    {num:"an-yellow",pb:"pb-urg",   pb_txt:"🟡 Esta semana",  label:"Cashback semanal exclusivo (10–15% no GGR real)",
+     detail:"Configurar cashback automático toda segunda-feira sobre o GGR com saldo REAL da semana anterior. VIPs precisam sentir que a casa 'devolve' quando perdem."},
+    {num:"an-blue",  pb:"pb-oport", pb_txt:"🔵 Próximo mês",  label:"Leaderboard exclusivo VIP com prêmios reais",
+     detail:"Criar ranking de volume de apostas semanal visível só para VIPs. Prêmios reais (crédito, brindes). Estimula competitividade interna e aumenta sessões de jogo."},
+  ]},
+  "VIP parado":          { badge:"⭐ VIP Parado",        bcls:"tag-vip",      brd:"var(--yellow)",    pri:"🟡 Urgente",   ptag:"tag-p1", acoes:[
+    {num:"an-yellow",pb:"pb-crit",  pb_txt:"🔴 Hoje",         label:"Mensagem personalizada com oferta exclusiva",
+     detail:"Contato individual (não em massa). Referenciar o jogo específico que mais jogava. Oferta: 'Volte hoje e receba crédito bônus / free spins exclusivos.' Oferta diferenciada por perfil."},
+    {num:"an-yellow",pb:"pb-urg",   pb_txt:"🟡 Próximas 48h", label:"Cashback garantido com urgência temporal",
+     detail:"'Sua oferta VIP especial expira em 72h: deposite e ganhe 20% garantido de cashback.' Limite de tempo reduz procrastinação. Cashback garantido é mais atraente que bônus sujeito a rollover."},
+    {num:"an-blue",  pb:"pb-urg",   pb_txt:"🟡 Se não reagir",label:"Pesquisa de saída + oferta de última chance",
+     detail:"Se não reagirem em 5 dias: perguntar diretamente o que os afastou. Usar o feedback para corrigir o problema e apresentar a solução com oferta de retorno."},
+  ]},
+  "Alto valor ativo":    { badge:"💎 Alto Valor",        bcls:"tag-alto",     brd:"var(--blue)",      pri:"🔵 Oportunidade",ptag:"tag-p2",acoes:[
+    {num:"an-blue",  pb:"pb-urg",   pb_txt:"🟡 Esta semana",  label:"Desafios semanais com recompensas progressivas",
+     detail:"'Aposte R$500 em slots esta semana → 5% cashback. Aposte R$1.000 → 10%.' Mecânica de missão aumenta o volume por sessão sem percepção de perda."},
+    {num:"an-blue",  pb:"pb-oport", pb_txt:"🔵 Oportunidade", label:"Comunicar progresso para o tier VIP",
+     detail:"Mostrar quanto falta para VIP: 'Você está a R$X de virar VIP com cashback semanal garantido.' Senso de progresso é um dos motivadores mais poderosos em iGaming."},
+    {num:"an-green", pb:"pb-oport", pb_txt:"🔵 Paralelo",     label:"Cross-sell esportivo com oferta de boas-vindas",
+     detail:"Se ainda não apostaram em esporte: 'Faça sua 1ª aposta esportiva e ganhe bet grátis de R$20.' Diversificação de produto retém jogadores que podem saturar casino."},
+  ]},
+  "Alto valor parado":   { badge:"💎 Alto Valor Parado", bcls:"tag-alto",     brd:"var(--blue)",      pri:"🟡 Urgente",   ptag:"tag-p1", acoes:[
+    {num:"an-blue",  pb:"pb-urg",   pb_txt:"🟡 Esta semana",  label:"Campanha segmentada por jogo favorito",
+     detail:"Dividir em grupos por jogo predominante. Mensagem personalizada: 'Sentimos sua falta nos [nome do jogo]. Volte com 30% de bônus no próximo depósito.'"},
+    {num:"an-blue",  pb:"pb-urg",   pb_txt:"🟡 2 semanas",    label:"Programa de fidelidade com upgrade de tier visível",
+     detail:"Comunicar que estão perto de VIP: 'Você está a R$X de virar VIP com cashback semanal garantido.' Senso de progresso retido estimula retorno."},
+    {num:"an-green", pb:"pb-oport", pb_txt:"🔵 Recorrente",   label:"Cashback quinzenal de 5–8% no GGR real",
+     detail:"Uma vez reativados, segurar com cashback periódico automático. Custo controlado (5–8% sobre GGR real, não sobre apostas) e percepção de valor alta."},
+  ]},
+  "Saldo parado":        { badge:"💰 Saldo Parado",      bcls:"tag-saldo",    brd:"var(--purple-l)",  pri:"🟡 Urgente",   ptag:"tag-p1", acoes:[
+    {num:"an-purple",pb:"pb-urg",   pb_txt:"🟡 Hoje",         label:"Notificação de saldo + oferta de multiplicador",
+     detail:"'Você tem R$XXX no seu saldo! Jogue hoje com bônus.' Lembrar da existência do saldo já é suficiente para muitos voltarem. Personalizar o valor exato cria urgência real."},
+    {num:"an-purple",pb:"pb-urg",   pb_txt:"🟡 48 horas",     label:"Free spins adicionais sem depósito",
+     detail:"Oferecer free spins no jogo favorito para usar o saldo existente. Zero custo de captação, apenas reativa o que já está na plataforma."},
+    {num:"an-blue",  pb:"pb-oport", pb_txt:"🔵 Se não reagir",label:"Aviso de expiração de saldo (urgência artificial)",
+     detail:"Comunicar que a oferta especial para usar o saldo expira. Urgência artificial mas eficaz. Alternativa: consultar se querem sacar — interação de qualquer forma é uma abertura."},
+  ]},
+  "FTD sem 2o deposito": { badge:"🎯 Maior Volume",      bcls:"tag-ftd",      brd:"var(--orange-l)",  pri:"🟡 Volume",    ptag:"tag-p1", acoes:[
+    {num:"an-orange",pb:"pb-urg",   pb_txt:"🟡 Esta semana",  label:"Fluxo escalonado D+3 / D+7 / D+14 pós-FTD",
+     detail:"D+3: '50% de bônus no 2º depósito.' D+7: '100% até R$50.' D+14: 'Última chance — 20 free spins com qualquer depósito.' Escalonamento aumenta conversão progressivamente."},
+    {num:"an-orange",pb:"pb-urg",   pb_txt:"🟡 2 semanas",    label:"Oferta de 2º depósito com bônus de match",
+     detail:"'Faça seu 2º depósito e ganhe 100% de bônus.' Para o FTD médio de R$40, um match de 100% custa R$40 — mas o LTV de quem faz 2º dep é 3–5× maior. ROI altíssimo."},
+    {num:"an-blue",  pb:"pb-oport", pb_txt:"🔵 Paralelo",     label:"Pesquisa de NPS / motivo de saída",
+     detail:"'O que poderia ser melhor?' com 3 opções rápidas (interface, jogos, pagamentos). Jogadores que respondem têm taxa de retorno 2× maior."},
+  ]},
+  "Regular ativo":       { badge:"📊 Regular Ativo",     bcls:"tag-regular",  brd:"var(--green)",     pri:"🟢 Manter",    ptag:"tag-p3", acoes:[
+    {num:"an-green", pb:"pb-medio", pb_txt:"🟢 Manter",       label:"Missões e cashback para aumentar frequência",
+     detail:"Missões semanais com meta de depósito para ganhar free spins ou cashback. Mantém a cadência sem precisar de oferta agressiva."},
+    {num:"an-green", pb:"pb-oport", pb_txt:"🔵 Oportunidade", label:"Torneio semanal de slots aberto com premiação",
+     detail:"Leaderboard público: top 10 apostadores da semana ganham crédito. Estimula competitividade, aumenta sessões e cria razão para voltar toda semana."},
+    {num:"an-blue",  pb:"pb-oport", pb_txt:"🔵 Upgrade",      label:"Comunicar progresso para Alto Valor ou VIP",
+     detail:"Mostrar quanto falta para o próximo tier. Senso de progresso é motivador poderoso — jogadores que veem o tier como atingível apostam mais por sessão."},
+  ]},
+  "Regular parado":      { badge:"📊 Regular Parado",    bcls:"tag-regular",  brd:"var(--green)",     pri:"🔵 Volume",    ptag:"tag-p2", acoes:[
+    {num:"an-green", pb:"pb-urg",   pb_txt:"🟡 Esta semana",  label:"Push / SMS de reativação com oferta simples",
+     detail:"'10 free spins te esperando. Volte hoje!' Sem complicação, sem condições. Para ticket baixo, a barreira tem que ser zero. Free spins custam pouco mas trazem de volta."},
+    {num:"an-green", pb:"pb-oport", pb_txt:"🔵 Recorrente",   label:"Bônus de depósito recorrente 'Recarga semanal'",
+     detail:"'Deposite toda segunda e ganhe 15% de bônus.' Cria ritual e hábito de depósito semanal. Custo mínimo para a casa, percepção de valor alta para o jogador."},
+    {num:"an-blue",  pb:"pb-oport", pb_txt:"🔵 Paralelo",     label:"Torneio aberto para estimular retorno",
+     detail:"Leaderboard público com premiação fixa. Custo previsível e cria razão concreta para o jogador abrir o app naquela semana."},
+  ]},
+  "So bonus":            { badge:"🎁 Só Bônus",          bcls:"tag-cadastro", brd:"var(--border)",    pri:"🔵 Oportunidade",ptag:"tag-p2",acoes:[
+    {num:"an-orange",pb:"pb-urg",   pb_txt:"🟡 Esta semana",  label:"Oferta de baixo risco: 'Deposite R$10, jogue R$20'",
+     detail:"Reduzir a barreira do 1º depósito com match de 100% em valores pequenos. Quem ainda não depositou tem medo de perder — mostrar que o risco é mínimo é o argumento mais eficaz."},
+    {num:"an-blue",  pb:"pb-oport", pb_txt:"🔵 Fluxo",        label:"Comunicar limite de bônus sem depósito",
+     detail:"Avisar que o bônus disponível para jogar sem depósito está se esgotando, incentivando a conversão para saldo real com uma oferta de boas-vindas exclusiva."},
+    {num:"an-green", pb:"pb-medio", pb_txt:"🟢 Nutrição",     label:"E-mail / push educando sobre vantagens do depósito",
+     detail:"Mostrar jogos premium, limites de saque mais altos e benefícios exclusivos acessíveis apenas para depositantes. Reduz a resistência ao 1º depósito."},
+  ]},
+  "Cadastro sem atividade":{ badge:"👤 Sem Atividade",   bcls:"tag-cadastro", brd:"var(--border)",    pri:"🟢 Nutrição",  ptag:"tag-p3", acoes:[
+    {num:"an-green", pb:"pb-urg",   pb_txt:"🟡 Esta semana",  label:"Fluxo de boas-vindas D+1 / D+3 / D+7",
+     detail:"D+1: 'Bem-vindo! 100% de bônus até R$200 no 1º dep.' D+3: 'Sua conta ainda não foi ativada — oferta especial.' D+7: 'Última chance: 50 free spins com qualquer depósito.'"},
+    {num:"an-orange",pb:"pb-urg",   pb_txt:"🟡 Paralelo",     label:"Oferta de baixo risco para o 1º depósito",
+     detail:"'Deposite R$10, jogue com R$20.' Reduzir a barreira: quem nunca depositou tem medo de perder. Mostrar que o risco é mínimo é o argumento mais eficaz para essa audiência."},
+    {num:"an-blue",  pb:"pb-oport", pb_txt:"🔵 Remarketing",  label:"Audiências em Meta Ads com lista de cadastros",
+     detail:"Usar dados de contato para criar audiências em Meta/Google: 'quem cadastrou mas não depositou.' Anúncio: 'Sua conta está esperando — R$50 de bônus.' Melhora ROI da mídia paga sem custo de novo cadastro."},
+  ]},
+};
+
+// Mapeamento de nome do cluster para chave do CFG
+const CFG_KEY = {
+  "FTD sem 2o deposito": "FTD sem 2o deposito",
+  "FTD sem 2º deposito": "FTD sem 2o deposito",
+  "So bonus": "So bonus",
+  "Só bônus": "So bonus",
+};
+function cfgKey(nome) {
+  return CFG_KEY[nome] || nome;
+}
+
+// =====================================================================
+// Helpers
+// =====================================================================
+const brl = v => v == null ? '—' : 'R$ ' + Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num = v => v == null ? '—' : Number(v).toLocaleString('pt-BR');
+const pct = v => v == null ? '—' : Number(v).toFixed(1) + '%';
+
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'jogadores') renderJog();
+}
+
+// =====================================================================
+// Render
+// =====================================================================
+function load() {
+  if (!window.CRM_DATA) {
+    document.getElementById('metaLine').innerHTML =
+      '⚠ <b>crm_dados.js não encontrado.</b> Rode: <code>python gerar_crm.py</code>';
+    return;
+  }
+  const D = window.CRM_DATA;
+  const k = D.kpis;
+
+  // Meta
+  const refreshIn = Math.ceil(REFRESH_S / 60);
+  document.getElementById('metaLine').innerHTML =
+    `Dados de <b>${D.gerado}</b> · ${num(D.total_jogadores)} cadastros · sem contas de teste ·
+     <a class="refresh-link" onclick="location.reload()">↻ atualizar</a>
+     <span style="color:var(--txt3)"> (auto em <span id="cdTxt">${refreshIn}:00</span>)</span>`;
+
+  // TILES
+  const tiles = [
+    { label:'Cadastros', num: num(k.total_jogadores), sub:`${num(k.com_ftd)} depositaram (${pct(k.conv_ftd_pct)})`, cls:'blue' },
+    { label:'Ativos ≤3 dias', num: num(k.ativos), sub:`${num(k.em_risco)} em risco · ${num(k.inativos)} inativos`, cls:'green' },
+    { label:'FTD sem 2º dep', num: num(k.ftd_sem_2dep), sub:`${pct(100 - k.conv_2dep_pct)} churn pós-FTD`, cls:'yellow' },
+    { label:'Alertas de queda', num: num(k.alertas_queda), sub:'ritmo ≥50% abaixo da média', cls: k.alertas_queda > 0 ? 'red':''},
+    { label:'Saldo real total', num: brl(k.saldo_real_total), sub:`${num(k.vip_ativos)} VIPs ativos`, cls:'purple' },
+    { label:'Risco sinalizado', num: num(k.risco_sinalizado), sub:'fraude / abuso / saque rápido', cls: k.risco_sinalizado > 0 ? 'red':'' },
+    { label:'Depósitos totais', num: brl(k.dep_vol_total), sub:`${num(k.dep_qtd_total)} transações`, cls:'green' },
+    { label:'GGR total', num: brl(k.ggr_total), sub:`Casino ${brl(k.ggr_casino)} · Esp. ${brl(k.ggr_esporte)}`, cls: k.ggr_total >= 0 ? 'green':'red' },
+    { label:'NGR total', num: brl(k.ngr_total ?? k.ggr_total), sub:`Só saldo real · Casino ${brl(k.ngr_casino ?? k.ggr_casino)}`, cls: (k.ngr_total ?? k.ggr_total) >= 0 ? 'green':'red' },
+  ];
+  document.getElementById('tilesEl').innerHTML = tiles.map(t => `
+    <div class="tile ${t.cls}">
+      <div class="label">${t.label}</div>
+      <div class="num">${t.num}</div>
+      <div class="sub">${t.sub}</div>
+    </div>`).join('');
+
+  // FUNIL
+  const f_cad  = k.total_jogadores;
+  const f_ftd  = k.com_ftd;
+  const f_2dep = k.segundo_deposito;
+  const f_ativ = k.ativos;
+  const f_vip  = k.vip_ativos;
+  const steps = [
+    { label:'Cadastros',        n: f_cad,  pct: 100,                    color:'var(--blue)' },
+    { label:'1º Depósito (FTD)',n: f_ftd,  pct: f_ftd/f_cad*100,       color:'var(--blue-l)' },
+    { label:'2º Depósito',      n: f_2dep, pct: f_2dep/f_cad*100,      color:'var(--green)' },
+    { label:'Ativos (≤3 dias)', n: f_ativ, pct: f_ativ/f_cad*100,      color:'var(--green-l)' },
+    { label:'VIP Ativos',       n: f_vip,  pct: Math.max(f_vip/f_cad*100, 0.3), color:'var(--yellow-l)' },
+  ];
+  document.getElementById('funnelEl').innerHTML = steps.map(s => `
+    <div class="funnel-step">
+      <div class="funnel-label">${s.label}</div>
+      <div class="funnel-bar-wrap">
+        <div class="funnel-bar" style="width:${s.pct.toFixed(1)}%;background:${s.color}">${num(s.n)}</div>
+      </div>
+      <div class="funnel-pct">${s === steps[0] ? '100%' : pct(s.n/f_cad*100)}</div>
+    </div>`).join('');
+
+  // OVERVIEW TABLE
+  const tbody = document.querySelector('#ovTableEl tbody');
+  tbody.innerHTML = D.clusters.filter(c => c.total > 0).map(c => {
+    const cfg = CFG[cfgKey(c.nome)] || {};
+    return `<tr>
+      <td><span class="tag ${cfg.bcls||'tag-cadastro'}">${c.nome}</span></td>
+      <td style="font-variant-numeric:tabular-nums">${num(c.total)}</td>
+      <td style="color:${c.ggr_total >= 0 ? 'var(--green-l)':'var(--red-l)'}; font-variant-numeric:tabular-nums">${c.ggr_total >= 0 ? '+':''} ${brl(c.ggr_total)}</td>
+      <td style="color:${(c.ngr_total??0) >= 0 ? 'var(--green-l)':'var(--red-l)'}; font-variant-numeric:tabular-nums">${c.ngr_total != null ? ((c.ngr_total>=0?'+':'')+brl(c.ngr_total)) : '—'}</td>
+      <td>${brl(c.dep_med)}</td>
+      <td style="color:${c.saldo_real_total > 100 ? 'var(--purple-l)':''}; font-variant-numeric:tabular-nums">${brl(c.saldo_real_total)}</td>
+      <td><span class="tag ${cfg.ptag||'tag-p3'}">${cfg.pri||'—'}</span></td>
+    </tr>`;
+  }).join('');
+
+  // CLUSTER CARDS
+  document.getElementById('clusterGridEl').innerHTML = D.clusters.filter(c => c.total > 0).map((c, i) => {
+    const cfg = CFG[cfgKey(c.nome)] || { badge: c.nome, bcls:'tag-cadastro', brd:'var(--border)', acoes:[] };
+    const idx = D.clusters.indexOf(c);
+    const statsHtml = `
+      <div class="stat-item"><strong>${num(c.total)}</strong> jogadores</div>
+      ${c.dep_total > 0 ? `<div class="stat-item" style="color:var(--blue-l)"><strong>${brl(c.dep_total)}</strong> dep.</div>` : ''}
+      ${c.ggr_total !== 0 ? `<div class="stat-item" style="color:${c.ggr_total>=0?'var(--green-l)':'var(--red-l)'}"><strong>${c.ggr_total>=0?'+':''}${brl(c.ggr_total)}</strong> GGR</div>` : ''}
+      ${c.ngr_total != null && c.ngr_total !== 0 ? `<div class="stat-item" style="color:${c.ngr_total>=0?'var(--green-l)':'var(--red-l)'}"><strong>${c.ngr_total>=0?'+':''}${brl(c.ngr_total)}</strong> NGR</div>` : ''}
+      ${c.ativos > 0 ? `<div class="stat-item" style="color:var(--green-l)"><strong>${c.ativos}</strong> ativos</div>` : ''}
+      ${c.alertas_queda > 0 ? `<div class="stat-item" style="color:var(--red-l)"><strong>📉 ${c.alertas_queda}</strong> queda</div>` : ''}
+    `;
+
+    // Gera ações dinâmicas a partir do CFG base + dados reais
+    let acoes = [...(cfg.acoes || [])];
+    // Injeta dados reais nos detalhes (substitui placeholders)
+    acoes = acoes.map(a => ({...a, detail: a.detail
+      .replace('R$XXX', brl(c.saldo_real_total))
+      .replace('R$X', `R$${c.dep_med ? (c.dep_med * 0.3).toFixed(0) : '—'}`)
+    }));
+
+    // Se não tiver ações configuradas, usa o campo "acao" do cluster
+    if (!acoes.length) {
+      acoes = [{num:'an-blue', pb:'pb-oport', pb_txt:'🔵 Ação', label: c.acao, detail: c.descricao}];
+    }
+
+    const acoesHtml = acoes.map((a, ai) => `
+      <div class="action-item">
+        <div class="action-num ${a.num}">${ai+1}</div>
+        <div class="action-content">
+          <span class="priority-badge ${a.pb}">${a.pb_txt}</span>
+          <div class="action-label">${a.label}</div>
+          <div class="action-detail">${a.detail}</div>
+        </div>
+      </div>`).join('');
+
+    // Insights como parágrafo complementar
+    const extraInsights = c.insights
+      .filter(ins => !acoes.some(a => a.label.includes(ins.substring(0,15))))
+      .slice(0, 2);
+    const descExtra = extraInsights.length
+      ? ' ' + extraInsights.map(i => `<strong>${i}</strong>`).join(' ')
+      : '';
+
+    return `
+    <div class="cluster-card" style="border-color:${cfg.brd}">
+      <div class="cluster-head">
+        <span class="cluster-badge ${cfg.bcls}">${cfg.badge}</span>
+        <span class="cluster-title">${c.nome}</span>
+        <div class="cluster-stats">${statsHtml}</div>
+      </div>
+      <div class="cluster-body">
+        <p class="cluster-desc">${c.descricao}${descExtra}</p>
+        <div class="actions">${acoesHtml}</div>
+      </div>
+      <div class="cluster-footer">
+        <button class="btn-dl" onclick="dlCSV(${idx})">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Baixar CSV — ${num(c.total)} IDs
+        </button>
+        ${c.jogadores_top.length ? `<button class="btn-sm" onclick="openModal(${idx})">Ver jogadores →</button>` : ''}
+        <span class="cluster-count-pill">${c.dep_med > 0 ? 'dep. médio ' + brl(c.dep_med) : ''}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Popula filtro de clusters
+  const sel = document.getElementById('fJogCluster');
+  sel.innerHTML = '<option value="">Todos os clusters</option>';
+  D.clusters.filter(c => c.total > 0).forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.nome; o.textContent = c.nome + ' (' + c.total + ')';
+    sel.appendChild(o);
+  });
+}
+
+// =====================================================================
+// Download CSV
+// =====================================================================
+function dlCSV(idx) {
+  const D = window.CRM_DATA;
+  const c = D.clusters[idx];
+  const content = ['client_id', ...c.ids].join('\n');
+  const fname = 'crm_' + c.nome.replace(/[^a-zA-Z0-9]/g,'_').toLowerCase() + '_' + fmtD() + '.csv';
+  trigDL(content, fname);
+}
+
+function dlCSVFiltrado() {
+  const D = window.CRM_DATA;
+  const termo  = (document.getElementById('fJogId')?.value || '').trim();
+  const fClust = document.getElementById('fJogCluster')?.value || '';
+  const fAtiv  = document.getElementById('fJogAtiv')?.value || '';
+  const rows = ['client_id'];
+  for (const c of D.clusters) {
+    if (fClust && c.nome !== fClust) continue;
+    for (const j of c.jogadores_top) {
+      if (fAtiv && j.atividade !== fAtiv) continue;
+      if (termo && !String(j.id).includes(termo)) continue;
+      rows.push(j.id);
+    }
+  }
+  trigDL(rows.join('\n'), 'crm_filtrado_' + fmtD() + '.csv');
+}
+
+function trigDL(content, fname) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type:'text/csv'}));
+  a.download = fname; a.click();
+}
+
+function fmtD() {
+  const d = new Date();
+  return d.getFullYear() + ('0'+(d.getMonth()+1)).slice(-2) + ('0'+d.getDate()).slice(-2);
+}
+
+// =====================================================================
+// Modal
+// =====================================================================
+function openModal(idx) {
+  const D = window.CRM_DATA;
+  const c = D.clusters[idx];
+  document.getElementById('modalTitle').textContent = c.nome + ' — Top ' + c.jogadores_top.length;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="margin-bottom:14px">
+      <button class="btn-dl" onclick="dlCSV(${idx})">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+          <polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Baixar CSV — todos os ${num(c.total)} IDs
+      </button>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Tier</th><th>Atividade</th><th>Dep.</th><th>GGR</th><th>NGR</th><th>Saldo</th><th>Dias</th><th>Prefere</th><th>⚠</th></tr></thead>
+        <tbody>
+          ${c.jogadores_top.map(j => `<tr>
+            <td style="font-weight:600;font-variant-numeric:tabular-nums">${j.id}</td>
+            <td><span class="badge-tier bt-${(j.tier||'').replace(' valor','').replace(' Valor','')}">${j.tier||'—'}</span></td>
+            <td>${j.atividade||'—'}</td>
+            <td style="font-variant-numeric:tabular-nums">${brl(j.dep_total)}</td>
+            <td style="color:${(j.ggr||0)>=0?'var(--green-l)':'var(--red-l)'}; font-variant-numeric:tabular-nums">${brl(j.ggr)}</td>
+            <td style="color:${(j.ngr||0)>=0?'var(--green-l)':'var(--red-l)'}; font-variant-numeric:tabular-nums">${j.ngr != null ? brl(j.ngr) : '—'}</td>
+            <td style="font-variant-numeric:tabular-nums">${brl(j.saldo_real)}</td>
+            <td>${j.dias_parado != null ? j.dias_parado+'d' : '—'}</td>
+            <td>${j.prefere||'—'}</td>
+            <td>${j.alerta ? '<span style="color:var(--orange-l)">📉</span>' : ''}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('overlay'))
+    document.getElementById('overlay').classList.remove('open');
+}
+
+// =====================================================================
+// Tabela de jogadores + ordenação
+// =====================================================================
+let _jogSort = { col: null, dir: 1 };
+
+function sortJog(col) {
+  if (_jogSort.col === col) { _jogSort.dir *= -1; }
+  else { _jogSort.col = col; _jogSort.dir = 1; }
+  document.querySelectorAll('.th-sort').forEach(th => {
+    th.classList.remove('asc','desc');
+    if (th.dataset.col === col) th.classList.add(_jogSort.dir === 1 ? 'asc' : 'desc');
+  });
+  renderJog();
+}
+
+function _jogVal(j, clusterNome, col) {
+  switch(col) {
+    case 'id':          return j.id;
+    case 'cluster':     return clusterNome;
+    case 'tier': {
+      const order = {VIP:0,'Alto valor':1,'Médio valor':2,'Baixo valor':3,'Sem depósito':4};
+      return order[j.tier] ?? 99;
+    }
+    case 'atividade': {
+      const order = {Ativo:0,'Em risco':1,Inativo:2,'Nunca jogou':3};
+      return order[j.atividade] ?? 99;
+    }
+    case 'dep_total':   return j.dep_total ?? -Infinity;
+    case 'ggr':         return j.ggr ?? -Infinity;
+    case 'ngr':         return j.ngr ?? -Infinity;
+    case 'saldo_real':  return j.saldo_real ?? -Infinity;
+    case 'dias_parado': return j.dias_parado ?? Infinity;
+    case 'prefere':     return j.prefere ?? '';
+    default:            return 0;
+  }
+}
+
+function renderJog() {
+  const D = window.CRM_DATA;
+  if (!D) return;
+  const termo  = (document.getElementById('fJogId')?.value || '').trim();
+  const fClust = document.getElementById('fJogCluster')?.value || '';
+  const fAtiv  = document.getElementById('fJogAtiv')?.value || '';
+
+  // Coleta todos os registros que passam nos filtros
+  const all = [];
+  for (const c of D.clusters) {
+    if (fClust && c.nome !== fClust) continue;
+    for (const j of c.jogadores_top) {
+      if (fAtiv && j.atividade !== fAtiv) continue;
+      if (termo && !String(j.id).includes(termo)) continue;
+      all.push({ j, cluster: c });
+    }
+  }
+
+  // Ordena se tiver coluna selecionada
+  if (_jogSort.col) {
+    const dir = _jogSort.dir;
+    const col = _jogSort.col;
+    all.sort((a, b) => {
+      const va = _jogVal(a.j, a.cluster.nome, col);
+      const vb = _jogVal(b.j, b.cluster.nome, col);
+      if (va < vb) return -dir;
+      if (va > vb) return  dir;
+      return 0;
+    });
+  }
+
+  const total = all.length;
+  const rows = all.slice(0, 500).map(({ j, cluster: c }) => `<tr>
+    <td style="font-weight:600;font-variant-numeric:tabular-nums">${j.id}</td>
+    <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${c.nome}"><span class="tag ${(CFG[cfgKey(c.nome)]||{}).bcls||'tag-cadastro'}" style="font-size:10px">${c.nome}</span></td>
+    <td><span class="badge-tier bt-${(j.tier||'').replace(' valor','').replace(' Valor','')}">${j.tier||'—'}</span></td>
+    <td>${j.atividade||'—'}</td>
+    <td style="font-variant-numeric:tabular-nums">${brl(j.dep_total)}</td>
+    <td style="color:${(j.ggr||0)>=0?'var(--green-l)':'var(--red-l)'}; font-variant-numeric:tabular-nums">${brl(j.ggr)}</td>
+    <td style="color:${(j.ngr||0)>=0?'var(--green-l)':'var(--red-l)'}; font-variant-numeric:tabular-nums">${j.ngr != null ? brl(j.ngr) : '—'}</td>
+    <td style="font-variant-numeric:tabular-nums">${brl(j.saldo_real)}</td>
+    <td>${j.dias_parado != null ? j.dias_parado+'d' : '—'}</td>
+    <td>${j.prefere||'—'}</td>
+    <td>${j.alerta ? '<span style="color:var(--orange-l)">📉</span>' : ''}</td>
+  </tr>`);
+
+  document.getElementById('jogTbody').innerHTML = rows.join('');
+  document.getElementById('jogInfo').textContent = total + ' jogadores' +
+    (total > 500 ? ' (mostrando primeiros 500 — baixe o CSV para ver todos)' : '');
+}
+
+// =====================================================================
+// Countdown
+// =====================================================================
+const REFRESH_S = 30 * 60;
+const t0 = Date.now();
+function tick() {
+  const rem = Math.max(0, REFRESH_S - Math.floor((Date.now()-t0)/1000));
+  const m = Math.floor(rem/60), s = rem%60;
+  const el = document.getElementById('cdTxt');
+  if (el) el.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  if (rem <= 0) location.reload();
+}
+setInterval(tick, 1000);
+
+// =====================================================================
+// Theme toggle
+// =====================================================================
+function toggleTheme() {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const next = isLight ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  document.getElementById('themeBtn').textContent = next === 'light' ? '☀️' : '🌙';
+  try { localStorage.setItem('crm-theme', next); } catch(e) {}
+}
+(function() {
+  try {
+    const saved = localStorage.getItem('crm-theme');
+    if (saved === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.getElementById('themeBtn');
+        if (btn) btn.textContent = '☀️';
+      });
+    }
+  } catch(e) {}
+})();
+
+// =====================================================================
+// Init
+// =====================================================================
+load();
+</script>
+</body>
+</html>
